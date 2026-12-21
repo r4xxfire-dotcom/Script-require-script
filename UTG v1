@@ -1,0 +1,897 @@
+local gui = Instance.new("ScreenGui")
+gui.Name = "require_script"
+gui.Parent = game:GetService("CoreGui")
+
+-- 🟡 Background
+local Ui = Instance.new("Frame")
+Ui.Size = UDim2.new(0, 393, 0, 300)
+Ui.Position = UDim2.new(0, 180, 0, 0)
+Ui.BackgroundColor3 = Color3.fromRGB(255, 255, 0)
+Ui.BorderColor3 = Color3.new(0, 0, 0)
+Ui.BorderSizePixel = 3
+Ui.Parent = gui
+
+local SearchBox = Instance.new("TextBox")
+SearchBox.Parent = Ui
+SearchBox.Size = UDim2.new(0, 160, 0, 28)
+SearchBox.PlaceholderText = "Search..."
+SearchBox.BackgroundColor3 = Color3.fromRGB(0,0,0)
+SearchBox.BackgroundTransparency = 0.4
+SearchBox.TextColor3 = Color3.new(1,1,1)
+SearchBox.ClearTextOnFocus = false
+SearchBox.BorderSizePixel = 1
+SearchBox.Font = Enum.Font.Legacy
+SearchBox.TextScaled = true
+
+local PageText = Instance.new("TextLabel")
+PageText.Parent = Ui
+PageText.Size = UDim2.new(0,160,0,20)
+PageText.BackgroundTransparency = 1
+PageText.TextColor3 = Color3.fromRGB(255,0,0)
+PageText.Text = "Page 1 / 1"
+PageText.Font = Enum.Font.Legacy
+PageText.TextScaled = true
+
+-- =====================
+-- DRAG SYSTEM
+-- =====================
+local UserInputService = game:GetService("UserInputService")
+local dragging = false
+local dragInput, mousePos, framePos
+
+local function update(input)
+	local delta = input.Position - mousePos
+	Ui.Position = UDim2.new(
+		framePos.X.Scale,
+		framePos.X.Offset + delta.X,
+		framePos.Y.Scale,
+		framePos.Y.Offset + delta.Y
+	)
+end
+
+Ui.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		dragging = true
+		mousePos = input.Position
+		framePos = Ui.Position
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+			end
+		end)
+	end
+end)
+
+Ui.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+		dragInput = input
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if input == dragInput and dragging then
+		update(input)
+	end
+end)
+
+-- =====================
+-- HEADER
+-- =====================
+local TextLabel = Instance.new("TextLabel")
+TextLabel.Size = UDim2.new(1, 0, 0, 40)
+TextLabel.Position = UDim2.new(0, 0, 0, 0)
+TextLabel.BackgroundColor3 = Color3.fromRGB(0,0,0)
+TextLabel.BackgroundTransparency = 0.5
+TextLabel.BorderColor3 = Color3.new(0, 0, 0)
+TextLabel.BorderSizePixel = 3
+TextLabel.Text = "UTG SUPER "
+TextLabel.TextColor3 = Color3.new(1, 1, 1)
+TextLabel.TextScaled = true
+TextLabel.Font = Enum.Font.Legacy
+TextLabel.Parent = Ui
+
+-- =====================
+-- NOTIFY
+-- =====================
+local function notify(text)
+	pcall(function()
+		game:GetService("StarterGui"):SetCore("SendNotification", {
+			Title = "Super Private",
+			Text = text,
+			Duration = 3
+		})
+	end)
+end
+
+-- =====================
+-- DATA (Nama|kode)
+-- =====================
+local u = game.Players.LocalPlayer.Name
+
+local raw = [==[
+TEMPEL_ISI_RAW_TXT_DI_SINI
+]==]
+
+local function fix(c)
+	c = c:match('^%s*(.-)%s*$')
+	local inner = c:match('^"(.*)"$')
+	if inner then c = inner end
+	c = c:gsub([["%.%.u%.%."]], "USER")
+	c = c:gsub("USER", u)
+	return c
+end
+
+local allScripts = {}
+for line in raw:gmatch("[^\r\n]+") do
+	if not line:match("^%s*%-%-") then
+		local n, c = line:match("^(.-)|(.+)$")
+		if n then
+			allScripts[#allScripts + 1] = {n, fix(c)}
+		end
+	end
+end
+table.sort(allScripts, function(a, b) return a[1]:lower() < b[1]:lower() end)
+
+-- =====================
+-- AUTO LIST
+-- =====================
+local page = 1
+local perPage = 12
+local scripts = allScripts
+
+local totalPages = math.max(1, math.ceil(#scripts / perPage))
+local buttons = {}
+local backBtn, nextBtn
+
+local function clearButtons()
+	for _, b in ipairs(buttons) do
+		b:Destroy()
+	end
+	buttons = {
+
+  Grove ss|"require(17329115004).ServerSideV101FirstVersion('"..u.."')"
+R6|require(3436957371):r6("USER")
+Weapon tool|require(4793119635).lisiGUNS ("USER")
+Parkor|require(4560004705).load("USER")
+Cars GUI|require(5130989214).load("USER")
+F3x|require(4869378421).F3X("USER")
+Pen|require(2913342850).load("USER")
+Insanity Powers|"require(2787111216):Run('"..u.."', 'i baked you a pie')"
+Pet leash|"require(8375420639).get('PetLeash', '"..u.."')"
+Frige|require(5813737611).load("USER")
+Nuce timer|require(4867426485):SD("USER")
+Di#k|require(140321069022189).pingas("USER")
+Bpolaria|require(88477009909590):Pload("USER")
+Thomas|require(85704103303160).Thomas("USER")
+Zalgo|require(5225108665).Dark("USER")
+The sun|require(2946974865):Fire("USER","hack")
+Ultraskidded lord|require(6534274227)("USER")
+Scp 096 (realistic)|require(130438841675828).MorphMonster("USER", "scp096")
+Pistol weapon|"require(70505892677744)('"..u.."')"
+Ego hub v3|require(7459584855).OfficialTrirSkiddedScript("USER")
+Dream minicraft|require(6590634930).load("USER")
+Hello kitty mrbyebye|require(4977641125).mbye("USER")
+Mech helkren v2|require(5987029970) ("mechHV2", "USER")
+CSGO Guns tool|require(4207271766).load("USER")
+Guns tool|"require(2823974237).giveGuns('"..u.."')"
+Chara Boss|require(4106669917).load("USER")
+Minos prime|require(14499140823)("USER", "minos2")
+Immortallity jason killer|require(17072075353) ("USER")
+Veltex|require(6099316092).load("USER")
+Anti skid|require(6909855991).AntiSkid("USER")
+Silly guitar|require(129338538540991).sillyguitar("USER")
+Guts|require(6438169891).load("USER")
+Qsparkles arsiel|require(5931119929).load("USER")
+Sledgehammer|require(8038037940).CLoad("USER")
+Black figure|require(7972003282).CLoad("USER")
+Bloody killer|require(7816151560).load("USER")
+Getleman killbot|require(5430831931).Dark("USER")
+The mask|require(6375542687).load("USER")
+Soul reaper|require(7972086233).CLoad("USER")
+Xseter v2|require(6099241563).load("USER")
+Dead eye|"require(2849585171):Fire('"..u.."', 'i baked you a pie')"
+Serverside.fun v3|require(132592022786319).SFV3PC("USER")
+Horse|require(2992217896):Fire("USER")
+Uganda Knuckles|"require(2849713774):Fire('"..u.."','i baked you a pie')"
+Ban hammer|require(2992280097):Fire("USER")
+Runictunes|require(2992183083):Fire("USER")
+Sin unleashed|"require(2787132106):Run('"..u.."','i baked you a pie')"
+Rare gui|require(3261323531).a("USER")
+Crash farakter|"require(2830670878):Run('"..u.."','i baked you a pie')"
+Headles|require(2884182226):Fire("USER")
+Sans|require(2851050332).load("USER")
+Mr.pixel|require(2995020929):Fire("oof","USER")
+Cart|require(2945393344).load("USER")
+Tools weapon|require(7001260635).lctoolsreuploaded("USER")
+Teleport|require(9254836590)("USER")
+Katana1|require(6352125431).load("USER")
+Idk hammer|require(4936233129).load("USER")
+Tool meme|require(13944915491).item_asylum("USER")
+Pink car|require(4745872847).load("USER")
+Motorcycle|require(7473216460).load("USER")
+troops|require(3224813865).load("USER")
+Karambit|require(5970744588).load("USER")
+Mafioso|require(82428270854492).sigma("USER")
+Spongebob map|require(16668637411).asd("USER")
+Op tool pack|"require(14098837581).SmallPackHehe('"..u.."')"
+Prison life map|require(14314506567).Load("USER")
+Tool fun|require(6727030812). Fun("USER" , "Fun")
+Santa|require(8039581168)("USER", "Santa")
+Reaper|require(4665382251).load("USER")
+Megaslap|require(133695508006226)("USER")
+Squidward bomb tool|require(11838049109).squidBomb("USER")
+Freddy black hole|require(98875351517027).Freddy("USER")
+Clasic map|require(4538522980)("USER")
+Rolling ball omen|require(8824302289).omen("USER")
+Galaxy Glitcher|require(4721766508):GalaxyGlitcher("USER")
+Hololive Fubuki|require(5907637844).load("USER")
+Sakura Blade|require(6226360016).load("USER")
+Finium Glitcher|require(11797213354).FUZION("USER")
+Mirror Man Edit|require(6764771009).run("USER")
+Doge Army|require(5115249013).fehack("USER")
+Psychocider|require(7622273041):Fire("USER", "i baked you a pie")
+The Alchemist|require(6224178099).load("USER")
+Luster's Pirate|require(6543481472).load("USER")
+Pandora|require(3547672868).p11("USER")
+Cyber Dominus|require(6511258944).load("USER")
+Hell Dominus|require(5396767447).load("USER")
+Death angle (realistic)|require(88521859208314).MorphMonster("USER", "death angel")
+Demogorgon|require(90079465185110).load("USER")
+Sonic eyx (realistic)|require(77055143496081).MorphMonster("USER", "sonic.eyx")
+Toxicity|require(4936620258):Fire("USER")
+Koreman|require(6364332345).me("USER")
+APC Tank|require(6569622359).load("USER")
+Kazotsky Kick|require(6728874428).basskick("USER")
+Calamity|require(4692253735):Start("USER", "AAA")
+ChemZ mr bye bye|require(5024271070):Start("USER", "AAA")
+Ban hammer 2|require(2884173673):Fire("USER")
+Old bus|require(4302281183)("USER")
+Bus|require(16494104046)("USER")
+Grandosla|require(16492539574)("USER")
+SCP 173|require(17234454946).load("USER")
+Di#k 2|require(16662786555).load("USER")
+Aka manto (realistic)|require(88521859208314).MorphMonster("USER", "aka manto")
+FB Beryl Gun|require(7632927778).Gunnis("USER")
+Idk gun|require(4879817593)("USER")
+Baby Thrower|require(16991251417)("USER")
+Big tornado|require(4622308175).load("USER")
+Snake|require(10504523281)("USER")
+Shin sonic big (realistic)|require(77055143496081).MorphMonster("USER", "shin sonic")
+Koolaid Sizer|require(7695034125).load("Koolaid", "USER")
+Bomb vest v2|require(2971552917).load("USER")
+Gun pack|require(16668929184).load("USER", "asd")
+Dread Hunter|require(6511194429).load("USER")
+Drip goku|require(6331324671).load("USER")
+Catalog Items|require(16668556009).items("USER")
+Bird wings|require(16668712615):Fire("USER", "birdwings")
+SubStrike|require(14775634069)("USER")
+Nightmare|require(5540630099).load("Night", "USER")
+QuadDoom|require(5987029970) ("Quad", "USER")
+Random Sniper|require(6141052467).load("USER")
+Hark|require(16661967932).load("USER")
+Tady trap|require(6291736680)("USER")
+Another Sans|require(4952709475).load("USER")
+Driving map|require(18999305163)("USER")
+Steve v2|require(96740567205611)("USER")
+Slap tool pack|require(12167979002).Gurly("USER")
+Liron|require(7071265233).load("USER")
+Troll tool|require(9852838317).troll("USER")
+Fun tools|require(16549877642):RAroblox("USER")
+Magma Defender|require(5813766312).load("USER")
+Ally amry|require(16210142697).RAroblox("USER")
+Upair attack tool|require(11670894308).Strafe("USER")
+Bendy map|require(14971215807).RAroblox("USER")
+Slap bsttels pack|require(10632163881).SlapBattleKits("USER")
+Amongus map|require(12480379851).RAroblox("USER")
+fallen anger|require(2560679631).ang("USER")
+Killy willy (realistic)|require(110475955009271).MorphMonster("USER", "Killy Willy")
+Dababy car|require(6902745120).load("USER")
+Ultimate flex work|require(18808399962).load("USER")
+scp 939 original (realistic)|require(130438841675828).MorphMonster("USER", "scp939original")
+scp 860-1 (realistic)|require(130438841675828).MorphMonster("USER", "scp860-1")
+scp 682 (realistic)|require(130438841675828).MorphMonster("USER", "scp682")
+scp 457 (realistic)|require(130438841675828).MorphMonster("USER", "scp457")
+scp 106 (realistic)|require(130438841675828).MorphMonster("USER", "scp106")
+scp 2427-3 (realistic)|require(130438841675828).MorphMonster("USER", "scp-2427-3")
+TSB ice hammer|require(122000342768286).IceHammer("USER")
+Gmod map|require(11728911814).map()
+Metal Demogorgon v2|require(136738107747801).metaldemov2("USER")
+Hamburger|require(124576233478569)("USER")
+Random tools 1|require(5888706621).eliza("USER","eliza")
+The Defiant|require(6168743245).load("USER")
+The Disturbed|require(6099363076).load("USER")
+Shadow Kars|require(6058159336).load("USER")
+Shadow Gunner|require(6222361140).load("USER")
+Snake Banisher V3|require(4967804765).SBV3("USER")
+Viankos|require(6123029966).vian("USER")
+Angelic Rainbow Goner|require(4939833529).G("USER")
+Vaxtemi Boss Battle|require(5619264516).Dark("USER")
+Holy Hand Grenade|require(6027832941).load("USER")
+Ocu Lus|require(5813695241).load("USER")
+Archangel of Light|require(5813836873).load("USER")
+Aureola|require(5813799887).load("USER")
+Hell set|require(6569726017) ["USER"] = "Dark";
+The dark lord from Alan becker|require(103428691604858).TDL("USER")
+Charlie kriky (realistic)|require(97421565033023)("USER")
+Glass demogorgon v1|require(85466103591546).glassdemov1("USER")
+Funny friends (realistic)|require(88521859208314).MorphMonster("USER", "funny friend")
+Demogorgon magma (realistic)|require(89045479992260).load("USER")
+Energy demogorgon v2 (realistic)|require(99939256152642).load("USER")
+Demogorgon v3 (realistic)|require(126276294501640).load("USER")
+Thanos|require(5332028482).eliza("USER")
+Rainbow stand|require(5098731275).eliza("USER")
+Demogorgon v2|require(103485900077447).load("USER")
+Fishman|require(133884629756085)("USER", "fishman")
+Energy demogorgon v3 (realistic)|require(132530753909279).load("USER")
+demogorgon ink (realistic)|require(100262723848810).load("USER")
+Marshmallow Huggy wuggy (realistic)|require(110475955009271).MorphMonster("USER", "Marshmallow Huggy")
+Donald trump (realistic)|require(88055505063944)("USER")
+Global chat Roblox|require(90460703988237):load()
+FaceLess (realistic)|require(102798848281487).MorphMonster("USER", "faceless")
+Sharkboy (realistic)|require(81885009203008):Init("USER")
+Dark Matter Demogorgon(realistic)|require(113817031523881).load("USER")
+stukabat(realistic)|require(77786444115978).MorphMonster("USER","stukabat")
+David bazuki (realistic)|require(101150794649997)("USER", "David Baszucki")
+Royal Giant|require(94316079213339)("TACKF1", "Royal Giant")
+Toji moveset (realistic)|require(79380098887108).Toji("USER")
+Starfish (realistic)|require(100904586046368).load("USER")
+fast zombie (realistic)|require(97331759261813).MorphMonster("USER", "fastzombie")
+Spunchbub executor remake|require(129398701546116)("USER")
+Prototype Poppy playtime (realistic)|require(73755486018996).MorphMonster("USER","Prototype")
+Ballon gun|local mod = require(14108404712) mod.mingebag("USER")
+Femboy gun|require(114214480873503).load("USER")
+Lua hammer v2|require(93167806571038).LuaHammerV2("USER")
+mx (realistic)|require(126059778738629).load("USER")
+Lantern head (realistic)|require(116753685690238).MorphMonster("USER", "Lanternhead")
+jeffrey epstein punch (realistic)|require(134034440311399):load("USER")
+jeffrey epstein dance (realistic)|require(84626683252619)("USER")
+stricken (realistic)|require(81908602269802).load("USER")
+fuwatti (realistic)|require(132316983668446).load("USER")
+ao oni (realistic)|require(139305717815487).load("USER")
+Inkfell (realistic)|require(140659312060143).load("USER")
+jeffrey woods (realistic)|require(107756147819635).load("USER")
+uncle samsonite (realistic)|require(133082072511615).load("USER")
+Protofer LC|require(13911353642).sslcv2("USER")
+Archie LC|require(15838832881).ArchieLC("USER", true)
+Talking Tom Fakechar|require(14329084597)("USER", "https://glot.io/snippets/hboaany17q/raw/main.lua")
+Godcat|require(4009247545).die("USER")
+Red bottle|require(12580782793)("USER")
+strider (realistic)|require(139111114772425).MorphMonster("USER", "strider")
+skinstealer|require(137620872341555).MorphMonster("USER", "skinstealer")
+Yoji moveset|require(121222334712133).Yuji("USER","yuji")
+Omega|require(6856371401)("USER")
+Trollge gun|require(8670841315).load("USER")
+banish gun|require(3270706349).banish("USER")
+bacteria (realistic)|require(137620872341555).MorphMonster("USER", "bacteria")
+Yeah universal admin hub ss script|require(6889105097).LoadAdmin("USER")
+Rice farmer (anti death)|require(10363705953)("USER")
+Neko man v5 (Lightning Cannon) (anti death)|require(10354132564)("USER")
+adultmimic (realistic)|require(130962958730541).MorphMonster("USER", "adultmimic")
+Harken|require(139285255810034).Harken("USER")
+Ultraskidded blood water v4 (anti death)|require(6700529889).Blade("USER")
+Halo v3 (anti death)|require(6027664603).eliza("USER")
+Lose Hope (anti death)|require(5207363433)("USER")
+Rainbow king (anti death)|require(5092245878).eliza("USER")
+Error the banisher|require(6485100253).error("USER")
+Titan Frosty|require(6468082254).Frosty("USER")
+Ultra ali|require(3287961196):Fireplace("USER")
+Touhou Magic|require(4703535191).load("USER")
+Terra|require(4696580480).load("USER")
+Drone|require(2847950761).load("USER")
+Maythem glitcher lag|require(6445799598).load("USER")
+Rainbow sword|require(4702828594).load("USER")
+Prism Code|require(4702828594).load("USER")
+Rainbow Paths (fun)|require(5957412898).load("USER")
+Rufus Glitcher|require(5122092613).rainbowglitcherswitcherepic("USER")
+Dominus switcher|require(4820706706).load("USER")
+Interstellar glitcher|require(4722146433).load("USER")
+Universal glitcher|require(5024713750)("USER")
+SBGR|require(4899806418).load("USER")
+Toxic banisher|require(3598824807).load("USER")
+Murderer|require(3709746847).load("USER")
+Maniac banish|require(3876021304).load("USER")
+Thiagoss glitcher v2|require(3256686965).load("USER")
+Pink pirate|require(95767742589196)("USER")
+Meerin|require(120092206457366)("USER","Meerin")
+Solario|require(7473259571).load("USER")
+Brick Hamman remake|require(6015747481).load("USER")
+Darth vader|require(5441060212).load("USER")
+weird tools hub|require(117473521550563)("USER")
+Off sans|require(5097441879).eliza("USER")
+Antilogger/anti abuse|require(6530368992).antilgr()
+Brick hamman real|require(2577780325).br("USER")
+Lalol detector anti abuse|require(13450296407)
+Skid squasher 3|require(74432228656908)
+Tsunami|require(03089086605).load("USER")
+Tank|require(5068511197).insert("USER")
+sans tools|require(127005478637733).ST("USER")
+Huggy wuggy(realistic)|require(77055143496081).MorphMonster("USER", "huggywuggy")
+Ultra sans boss|require(82875679802772).sans("USER")
+Garou TSB v2|require(14499140823)("USER", "garou2")
+Garou TSB v1|require(14499140823)("USER", "garou")
+The future|require(7089500700).load("USER")
+Mario castle|require(106068294965984).load()
+Portal tool|require(15877665199).give("USER")
+CS:GO office map|require(3155301605).loadmap()
+Backrooms|require(9263079367)("USER")
+Sukuna TSB|require(89529616632600)("USER", "Sukuna")
+KJ TSB|require(89529616632600)("USER", "KJ")
+Random tool pack (super rare)|require(12220453601).epic("USER","epic")
+Gun and ultima (rare)|require(108873325877422).gun("USER")
+Mexia super market map|require(82277034844336).mexia()
+Spider gunner|require(4980042048).fat("USER")
+Oldschool cannon|require(130110398856444).OSCV1("USER")
+Master mind mecha|require(101543222406445).Summon("USER")
+Scriptsdex2|require(77588562715834)("USER")
+JUNKBOT|require(6438196691)("USER","JUNKBOT")
+Revenger claws v2|require(6099373575).load("USER")
+Hacker x|require(5641200549).load("USER")
+Box|require(4766153942).box("USER")
+Gnome Launcher|require(4907001821).gnome("USER")
+Cube Buster|require(4661906279).load("USER")
+ASG switcher (fixed)|require(4792563865):bruh("USER")
+Cetizen moriyan drone|require(4907001821).gnome("USER")
+Dio timestop tool|require(131290115136085).Dio("USER")
+Heian sukuna TSB|require(105981267675726).Heian("USER")
+drugs|require(112758636318864).bong("USER")
+cockroach/kecoa|require(81535516606443).cockroach("USER")
+Roland|require(97817067677956)("USER", "True")
+Cuffs|require(93181248071860).Cuffs("USER")
+Vape|require(105613072680093).get("crack", "USER")
+Restore map/reset server|require(74542126765952)()
+Gabriel boss|require(89484727991254)("USER")
+Dominstive ssp|require(83095295847236):DOM("USER")
+olivertools|require(129505256406827).olivertools("USER")
+Stick minicraft|require(131405011707519).stick("USER")
+Copy character player tool|require(16977297143).load("USER")
+Thisbacon tool op|require(11371945115).thisbacon("USER")
+Hell robotics|require(5813792606).load("USER")
+Chara but scissors|require(79863168296990)("USER")
+UFO|require(5375565116).Player("USER")
+Sonic hedgehog|require(106660580886270):Init("USER")
+Vita carnis (realistic)|require(77842202241216).load("USER")
+Military war|require(7605492967).Military("USER")
+FUNGAL APOCALYPSE|require(104396354112747).StoneInfection("USER")
+neighborhood watch (realistic)|require(91221585005725).MorphMonster("USER", "neighborhood watch")
+Light Siren Head (realistic)|require(75834950186546).MorphMonster("USER", "light siren head")
+Og siren head (realistic)|require(75834950186546).MorphMonster("USER", "og siren head")
+You vs hommer map (fun)|require(114314223395485).yvh()
+Work at a Pizza Place Map|require(14006112486).map()
+Teapot Map obby|require(81729129981122).teapot()
+Rabbit frog (realistic)|require(75834950186546).MorphMonster("USER", "ribbit")
+Cartoon dog (realistic)|require(75834950186546).MorphMonster("USER", "cartoon dog")
+Cartoon mouse (realistic)|require(75834950186546).MorphMonster("USER", "cartoon mouse")
+nervous houseguest (realistic)|require(75834950186546).MorphMonster("USER", "nervous houseguest")
+Cartoon cat (realistic)|require(75834950186546).MorphMonster("USER", "cartoon cat")
+Moving statue|require(130071406128445).Statue("USER")
+househead minion (realistic)|require(75834950186546).MorphMonster("USER", "househead minion")
+Maddox's Music Visualizer|require(13755283657):Vis("USER")
+WhatsApp drip car|require(6886067324).drip("USER")
+Anti skid v14|require(16534611190).AntiSkid()
+Anti RI2283 Script|require(14145273631)("all", true)
+Tidal ss crack|require(109690586705177).SentinelPrime("USER")
+Anti skid killer|require(4562096284).as("USER")
+Bomb duel map|require(117589825680478).bombduel("USER")
+Bulider trols|require(16581588279).BuilderTroll("USER")
+nightmare Giant|require(131368299373408).load("USER")
+Stick beater|require(5813743814).load("USER")
+hooded boom|require(125361376832749).load("USER")
+Race Driver: GRID vehicle ports car|require(99629641812058).AstonMartinDBR9Ravenwest("USER")
+Pontiac GTO D1GP car|require(84466171472750).PonitacGTOD1GPRedBull("USER")
+Potato orb|require(96574590813188).givepato("USER")
+Noobcider|require(4721712660).vi("USER")
+INCENDIARY fakechar|require(12591735195):INCENDIARY("USER")
+Demolishet v2|require(12929948920).a("USER")
+Tripod monster|require(87428300669254).load("USER")
+ChronosTBB|require(77542386434435).ChronosTBB("USER")
+Jayden bus|require(135298712556817).jayden("USER")
+Sols rng aura|require(131248206592190)("USER")
+Barrel machine|require(95235428232107).barrel("USER")
+Amongus monster (realistic)|require(126258252939986).MorphMonster("USER", "the imposter")
+Spring trap (realistic)|require(14329084597)("USER", "https://raw.githubusercontent.com/jojosjsjjsj/dhdjhdjd/refs/heads/main/da")
+Parkour map|require(14329084597)("USER", "https://raw.githubusercontent.com/jojosjsjjsj/dhdjhdjd/refs/heads/main/da")
+Pipe bomb tool|require(72106588436186)("USER", "PipeBomb")
+Slassher forsaken|require(114694533113542).slasher("USER")
+Rush From the doors|require(11475427911):load("USER")
+ambush from the doors|require(11213747230).ambush("USER")
+soundboard meme (fun)|require(80044428903741).soundboard("USER")
+Gojo saturo rare|require(77989093857005)("USER", "True")
+killdroid|require(85307778640001).killdroid("USER")
+Pursuer|require(139285255810034).Pursuer("USER")
+Invicible|require(106330961868129).Invincible("USER")
+Gohan|require(100494876659748).Gohan("USER")
+Lockheed Martin F-35 Lightning ll  plane|require(78079831280984).Lockheed("USER")
+M1114b humvee car|require(126890427697077).M1114B("USER")
+Playable Gabriel ULTRAKILL|require(118413986089407).load("USER")
+Wally west|require(136964881661897).load("USER", "k2VpXq9tLwMe7zA3BfJc")
+Emer|require(5813759403).load("USER")
+Sam bear|require(12412236586).RAroblox("USER")
+Vevo drip car|require(11777232896).RAroblox("USER")
+Ambush jumpscare v2 (nextbot)|require(11213747230).ambush("USER")
+pro knife|require(6569617509).load("USER")
+Teapot morph|require(5982007129).load("USER")
+Wasp Fighter Jet|require(5860060462).load("USER")
+Blimp|require(6029280597).load("USER")
+Baseball Bat V4|require(4559963876).load("USER")
+Baldi|require(4655442549).Fire("USER")
+Swat Blasio|require(5054849946):Fire("USER", "test")
+Trump Blasio|require(4967315171).load("USER")
+Bomb vest v1|require(970557341).load("USER")
+Queens Guard Blasio|require(5049852860):Fire("USER", "test")
+Police Blasio|require(5049336886):Fire("USER", "test")
+Marx|require(5813723371).load("USER")
+Baldi map|require(3160908861).school("USER")
+mosque map 1|require(15234146151).load("USER")
+Kj|require(17776365113).kj("USER")
+Portable Screen|require(5928380931).load("USER")
+Detection skid/anti abuse|require(8626754476):AD("USER")
+Paintball Field map|require(3155384115).loadmap("USER")
+Ice Walker|require(6319945511).load("USER")
+Saudi arabia v3|require(75885601008770)("USER")
+Lua hammer|require(4929803500).load("USER")
+Void prince|require(5448300595).load("USER")
+Pan|require(2965793312):Fire("USER")
+Creat server|require(4932247409)("USER")
+american demogorgon(realistic)|require(111697793579923).americandemo("USER")
+Bow v2|require(4560072580).load("USER")
+Baseball bat v5|require(4559977647).load("USER")
+Crossfire V3|require(8671824453).CrossfireV3("USER")
+Trollface|require(8383908255)("USER")
+the boiled one (realistic)|require(122588279096344).MorphMonster("USER", "phen")
+Pipe|require(4560063191).load("USER")
+Hand combat|require(4559973214).load("USER")
+Bone weapon|require(4559992486).load("USER")
+Morph mario|require(4011510133).load("USER")
+Dearsister Pistol|require(6332990586).load("USER")
+Chainsaw|require(4560014954).load("USER")
+Zombie map|require(12653566767).load("USER")
+Burger king map|require(16668546367).asd("USER")
+Uno table (fun)|require(13902025530).Give("USER")
+Saitama|require(14499140823)("USER", "saitama2")
+Evil Horsemen|require(3737497650).load("USER")
+Cool gun|require(5813879549).load("USER")
+Hover bike|require(2603308233).load("USER")
+Split|require(5760009753).load("USER")
+Polaris cube|require(6583577614).load("USER")
+The Nightfall|require(6319870493).load("USER")
+Helkern Mech|require(5813823244).load("USER")
+Bendy npc|require(5352138951).bendy("USER")
+Giant su tart|require(5745590019).load("USER")
+Piggy|require(5327970642).piggy("USER")
+Draw|require(2966602068):Fire("USER", "test")
+Master chief|require(5812973403).Halo("USER")
+Dominus Venari|require(3256686965).load("USER")
+Crypt (Almost the same as zalgo)|require(5455352803).crypt("USER")
+Stop sign|require(4531332035).Stop("USER")
+The angle (realistic)|require(135567062529977).MorphMonster("USER", "the angel")
+Retextured demogorgon|require(103485900077447).load("USER")
+Magic 8ball|require(6438191748).load("USER")
+Chess King|require(6223977609).ChessKing("USER")
+Fumo Cirno|require(6838409424).load("USER")
+Death Sheriff|require(6056559552).load("USER")
+Girl yoyo (realistic)|require(135567062529977).MorphMonster("USER", "yoyo")
+peeping tom (realistic)|require(135567062529977).MorphMonster ("USER", "peeping tom")
+The lamb (realistic)|require(135567062529977).MorphMonster("USER", "the lamb")
+Reaper 2|require(4185644819).a("USER")
+Obliterator Rainbow Stand|require(5367599184). Dark("USER")
+Chara V1|require(2945816118):Fire("USER", "hack")
+Music Visualizer|require(6120590225)("USER")
+Despacito Mech|require(4105428725).load("USER")
+Dummy spawner|require(130680206336655).DummySpawner("USER")
+Hellow slayer|require(2675506369).hal("USER")
+the hugger (realistic)|require(135567062529977).MorphMonster ("USER", "the hugger")
+humanoid rabbit (realistic)|require(83656983108761).MorphMonster("USER", "humanoid rabbit")
+death claw (realistic)|require(125375466492613).MorphMonster("USER", "deathclaw")
+Teapot tool|require(3543575474).load("USER")
+the extra slide (realistic)|require(95084162409898).MorphMonster ("USER", "the extra slide")
+dualified|require(16812272040).load("dualified","USER")
+vivexular blue man|require(16457740505).vivexular("USER")
+Real Knife tool|require(116797578482734).RealKnife("USER")
+Oros Staff|require(6099971134).load("USER")
+Kickisher deadly sun v2|require(5151721140).kasperfixedthis("USER")
+King rubix|require(5098668477).eliza("USER")
+Fireworks|require(3964101416).load("USER")
+GLOB|require(5408227768).c3("USER")
+Rayman|require(6801506680).load("USER")
+Mimicry|require(7400411100).load("USER")
+Solem Vow|require(7400426012).load("USER")
+Utg remake|require(112415951441201)._("USER","Full")
+Schizo v2 (realistic)|require(87500388918689).load("USER")
+Amethyst Mask|require(6583574020).load("USER")
+Dominus Coelum|require(6489672292).load("USER")
+Skyline R34 GTR Nismo car|require(6932842058).load("USER")
+Hammer launcher|require(2555964157).doom("USER")
+richard boderman (realistic)|require(125375466492613).MorphMonster("USER", "richard boderman")
+Scp 096 (realistic)|require(130438841675828).MorphMonster("USER", "scp096")
+Clarant Blade|require(6099967332).load("USER")
+Deep sea|require(4529618784).ds("USER")
+Radioactive Reaper|require(6478070465).load("USER")
+Periastrons pack tool|require(4207280012).load("USER")
+Lightning Fighter|require(5813888007).load("USER")
+Balloon|require(4822163342)("USER")
+Ninja girl|require(5724295147).load("USER")
+bridge worm (realistic)|require(83656983108761).MorphMonster("USER", "bridgeworm")
+Stamper tool|require(7137201642)("USER")
+Hey man stop a minute (realistic)|require(95084162409898).MorphMonster("USER", "hmsam")
+Musketeer|require(6583606008).load("USER")
+HIGHWAY WORM (realistic)|require(135567062529977).MorphMonster("USER", "highwayworm")
+Demoknight|require(9075443934).load("USER")
+Gravity hammer tool|require(12012115295).load("USER")
+BIG CHARI (realistic)|require(135567062529977).MorphMonster("USER", "big charlie")
+C4 bomb tool|require(6282803219)("USER")
+ANXIOUS DOG(realistic)|require(83656983108761).MorphMonster ("USER", "anxious dog")
+Neb's Tool Pack|require(13947295770)("USER")
+ghost pig (realistic)|require(83656983108761).MorphMonster("USER", "ghost pig")
+0G NEWS  (realistic)|require(135567062529977).MorphMonster("USER", "og breaking news")
+Chiken ghost (realistic)|require(83656983108761 ).MorphMonster("USER", "chicken ghost")
+Nebs anti abuse|require(15591025510)()
+Kate (realistic)|require(125375466492613).MorphMonster("USER", "kate")
+Walking mask (realistic)|require(125375466492613).MorphMonster("USER", "walking mask" )
+Skin walker (realistic)|require(125375466492613 ).MorphMonster("USER", "skinwalker")
+insanity (realistic)|require(125375466492613).MorphMonster("USER", "insanity")
+Rake (realistic)|require(125375466492613).MorphMonster("USER", "rake")
+Goatman (realistic)|require(125375466492613).MorphMonster("USER", "goatman")
+craig (realistic)|require(125375466492613).MorphMonster ("USER", "craig")
+SPIDER QUEEN (realistic)|require(81801397159119).MorphMonster("USER", "spider queen")
+memphis tennassee sonic (realistic)|require(125375466492613).MorphMonster("USER", "memphis tennassee")
+milkwalker abassador (realistic)|require(135567062529977).MorphMonster("USER", "milkwalker abassador")
+Roaring Knight|require(71205239813237).Load("USER")
+Egg Dog|require(4460809464).load("USER")
+backrooms map|require(12313683305).backrooms("USER")
+pootis|require(84743209433311).load("USER")
+bird wings 2|require(111157764098282)("USER")
+2 seat hyperbike|require(124639399715842)("USER")
+MLG Gun|require(6802356973).load("USER")
+mosque|require(122050532527015).mosque("USER")
+Ban/kick gui|require(3664718995).epic("USER")
+red mr byby|require(4871023391).load("USER", "loaf")
+girl reaper|require(03219306353).load("USER")
+Add hd admin|require(4893870373).load("USER")
+Big big big hammer|require(5186216510).bban("USER")
+Molotov tool|require(4738637093).load("USER")
+Neco Arc|require(134825709410639).Burenyuu("USER")
+Acid gun|require(6608656220):AcidGun("USER")
+Crystallian v3|require(16413048935)("USER")
+Iron man|require(4949149864)("USER")
+rainbow goner|require(4949010161).G("USER","hack")
+alien controller (realistic)|require(97734999889251).MorphMonster("USER","alien controller")
+Piano|require(104846092214953).piano("USER")
+Logger detector|require(7276744247):noskids("USER")
+Toontrap skin (realistic)|require(108949574943573).load("USER")
+Anomaly Ennard skin (realistic)|require(108949574943573).load("USER")
+Green pumkin|require(3154835402):Fire("USER")
+Cartoon sheep (realistic)|require(108823317206819).MorphMonster("USER", "Cartoon Sheep")
+Withered Chica (realistic)|require(134514336501599).load("USER")
+headcrab zombie (realistic)|require(89235764665856).MorphMonster("USER","headcrab zombie")
+Doey playtime (realistic)|require(128923392499915).MorphMonster("USER", "D")
+Doctor Remastered playtime (realistic)|require(95059681285913).morph("USER")
+Zombie (realistic)|require(122390010677364).load("USER")
+Black Flash (realistic)|require(121300362302696).BlackFlash("USER")
+Eerin|require(4670359380).load("USER")
+Burntrap Morph (realistic)|require(135697459534331).load("USER")
+skeleton morph|require(111705503355366).Run("USER")
+Springtrap 2(realistic)|require(126283456484261).load("USER")
+michael myers(realistic)|require(77848496217860).Dbd("USER")
+Muto morph(realistic)|require(84190751252552).load("USER")
+Slap Battles Map|require(12422997119)()
+Pumpkin Overseer|require(124742209209023).load("USER")
+Homelander (realistic)|require(104627240691986).Homelander("USER")
+Jevil|require(5664084960).load("USER")
+Master hand|require(3095760045):Fire("USER")
+Golden ring|require(119045038611518).load("USER")
+Baseplate map|require(129735508457979).bp("USER")
+Eyo zen|require(122716928743186).load("USER")
+Disco bike|require(92163005580967)("USER")
+Diamond sword|require(5300507859).Dark("USER")
+Coliseum map|require(16668946128).asd("USER")
+Bonk Hammer|require(11756706916)("USER")
+Atlas|require(6438361301).load("USER")
+Dogday (realistic)|require(119353472347067).load("USER")
+Gman (realistic)|require(122088695307568).load("USER")
+Walter (realistic)|require(74706674245579).MorphMonster("USER", "Walter")
+Music visualizer|require(127092129869697):load("USER",81717759928429,10,1)
+Fruit Launcher|require(6226957648).load("USER")
+OWL ANTILOGGER|require(12722236931)()
+Hide.me|require(73610662913659)("USER")
+Goner GED EDITE|require(12276296469).GED("USER")
+Formidibomb (TNT)|require(140386165669877)("USER")
+Disco gun|require(91307646860292)("USER")
+Furry Fakechar|require(8675991096).Execute("USER","NoahIsAFurryOwO")
+Niko tool pack|require(14917610869):Niko("USER")
+Green rainbow friend (realistic)|require(87506855385233).MorphMonster("USER", "Green")
+Zysheem's Antilogger|require(5552225790).ZyAntiLogger("USER")
+Tophat|require(14730678075):TH("USER")
+poison zombie (realistic)|require(97331759261813).MorphMonster("USER", "poison zombie")
+Mahoraga  (realistic)|require(73657824461526)("USER")
+Random tool 2|require(10051684510).tool("USER","M")
+Venti|require(16991146409)("USER")
+Money Bags|require(8712553243).load("USER")
+Charlie Chaptin|require(6606289064).load("USER")
+shrike 1|require(6329652196):run("USER", "shrike")
+foxy (realistic)|require(134749539058427).MorphMonster("USER", "foxy")
+Mimic BBN (realistic)|require(130365411576237).MorphMonster("USER", "Mimic")
+Ennard BBN (realistic)|require(140190341324697).MorphMonster("USER", "Ennard")
+Walter white (realistic)|require(99341957464724).MorphMonster("USER", "Walter")
+SHINI-G4-MI|require(4828307088).load("USER")
+Alpha gattling gun|require(5451379778).Gun("USER")
+Zen master|require(5641243332).Dark("USER")
+Idk 2 (Very rare)|require(5641243332).Dark("USER")
+Hypercar|require(5874393699).load("USER")
+Polygoner|require(6338277134)("USER")
+Blood warrior|require(5165581020).Dark("USER")
+Indrish zrestik|require(5019013695):Fire("USER")
+The doctor Poppy playtime (realistic)|require(99855670692779).MorphMonster("USER", "Doctor")
+Grass warrior|require(5600443130).load("USER")
+Mario hammer|require(5321077609).Dark("USER")
+Maddox|require(6906411663).load("USER")
+Nightmare giant|require(131368299373408).load("USER")
+Stone warrior|require(73473883930045).load("USER")
+Hell hands custom|require(115900090249612).init("USER")
+The Incendiary|require(6485010058):Incendiary("USER")
+equitronix|require(5813733180).load("USER")
+Hat kid character|require(5311017475).HatKid("USER")
+Creeper|require(4708818072).Oaeh("USER")
+Stop sign|require(6569668634)["load"]("load", "USER");
+Hallowed|require(6600724016).load("USER")
+Mr ware v2|require(74444736936643)("USER","Mr Ware V2")
+Sin dragon|require(18582135293):sindragon("USER")
+Su tart|require(17548869752):SUTART("USER")
+Tripod|require(140715720884794).trilon("USER")
+Rainbow infinite remade|require(5256165179):Fire("USER")
+Felipe Ascension|require(6091257111).eliza("USER")
+Neko kitcat|require(6342955915).load("USER")
+Brookhaven map|require(110191289672557).brookhaven()
+Springtrap 2 (realistic)|require(126283456484261).load("USER")
+endo skeleton freddy (realistic)|require(12487132086)("USER")
+Withered freddy (realistic)|require(15308299350)("USER")
+Mysterious castle map|require(4064253291).loadmap()
+Nectula|require(3224070083).load("USER")
+Universalis Dominus|require(6270014162).load("USER")
+The Holiest Wrench|require(6419718698).load("USER")
+Super Cool Banisher|require(5226367856).rk("USER")
+Zerioth Recreated|require(2920373744).load("USER")
+Tools Pack 3|require(6727030812).Fun("USER", "Fun")
+Guts dragon slayer|require(16781534836).Run("USER","wear")
+Rocket launcher ability|require(77649490756755).RocketLauncher("USER")
+Old map city|"require(15644549431).load()"
+Outcast (Many ultimates)|require(5229592351).eliza("USER")
+Desolate|require(6088494183).load("USER")
+Double Guns|require(4701773380).load("USER")
+Guardian Gate Keeper|require(5072179438).eliza("USER")
+Arch Angel|require(2972034986):Fire("USER", "test")
+Axiomette|require(5018330008):Fire("USER")
+Dominus Astra|require(2946064785):Fire("USER", "hack")
+Comedic Chaos|require(8837899654).load("USER")
+Cyber Warden|require(2945942634):Fire("USER", "hack")
+Distraught Fire Elemental|require(6492319825).load("USER")
+Dssj3v2|require(5051013449).load("USER")
+changer nextbot|require(92968551353662).load("USER")
+Pumkin rabbit (realistic)|require(87513953915554).MorphMonster("USER", "pumpkinrabbit")
+bonthe rabbit (realistic)|require(87513953915554).MorphMonster("USER", "bontherabbit")
+freddy krueger (realistic)|require(125375466492613).MorphMonster("USER", "freddy kruegar")
+Siren head v2 (realistic)|require(75834950186546).MorphMonster("USER", "sirenhead2")
+Small Shin sonic (realistic)|require(77055143496081).MorphMonster("USER","small shin")
+Country road creature (realistic)|require(83656983108761).MorphMonster("USER", "country road creature")
+costume man (realistic)|require(75834950186546).MorphMonster("USER", "costume man")
+Horror v1 (realistic)|require(88521859208314).MorphMonster("USER", "horror")
+
+  }
+end
+
+-- =====================
+-- LOAD PAGE
+-- =====================
+local function loadPage()
+	clearButtons()
+
+	local startIdx = (page-1) * perPage + 1
+	local endIdx = math.min(page * perPage, #scripts)
+	local btnY = 50
+
+	for i = startIdx, endIdx do
+		local name, code = scripts[i][1], scripts[i][2]
+		local idx = i - startIdx
+		local col = math.floor(idx / 6)
+		local row = idx % 6
+
+		local btn = Instance.new("TextButton")
+		btn.Size = UDim2.new(0, 180, 0, 28)
+		btn.Position = UDim2.new(0, 10 + col * 190, 0, btnY + row * 32)
+		btn.BackgroundColor3 = Color3.fromRGB(0,0,0)
+		btn.BackgroundTransparency = 0.5
+		btn.BorderColor3 = Color3.new(0,0,0)
+		btn.BorderSizePixel = 1
+		btn.Text = name
+		btn.TextColor3 = Color3.new(1,1,1)
+		btn.TextScaled = true
+		btn.Font = Enum.Font.Legacy
+		btn.Parent = Ui
+
+		btn.MouseButton1Click:Connect(function()
+			if setclipboard then
+				setclipboard(code)
+				notify("✅ " .. name .. " disalin!")
+			else
+				notify("❌ setclipboard tidak didukung")
+			end
+		end)
+
+		table.insert(buttons, btn)
+	end
+
+	local yPosNav = btnY + 6*32 + 10
+
+	SearchBox.Position = UDim2.new(0.5, -80, 0, yPosNav)
+	PageText.Position = UDim2.new(0.5, -80, 0, yPosNav + 30)
+	PageText.Text = "Page "..page.." / "..totalPages
+
+	if not backBtn then
+		backBtn = Instance.new("TextButton")
+		backBtn.Size = UDim2.new(0, 80, 0, 28)
+		backBtn.Text = "< Back"
+		backBtn.TextColor3 = Color3.new(1,1,1)
+		backBtn.BackgroundColor3 = Color3.fromRGB(0,0,0)
+		backBtn.BackgroundTransparency = 0.5
+		backBtn.BorderColor3 = Color3.new(0,0,0)
+		backBtn.BorderSizePixel = 1
+		backBtn.Font = Enum.Font.Legacy
+		backBtn.TextScaled = true
+		backBtn.Parent = Ui
+
+		backBtn.MouseButton1Click:Connect(function()
+			if page > 1 then
+				page = page - 1
+				loadPage()
+			end
+		end)
+	end
+
+	backBtn.Position = UDim2.new(0, 10, 0, yPosNav)
+	backBtn.Visible = page > 1
+
+	if not nextBtn then
+		nextBtn = Instance.new("TextButton")
+		nextBtn.Size = UDim2.new(0, 80, 0, 28)
+		nextBtn.Text = "Next >"
+		nextBtn.TextColor3 = Color3.new(1,1,1)
+		nextBtn.BackgroundColor3 = Color3.fromRGB(0,0,0)
+		nextBtn.BackgroundTransparency = 0.5
+		nextBtn.BorderColor3 = Color3.new(0,0,0)
+		nextBtn.BorderSizePixel = 1
+		nextBtn.Font = Enum.Font.Legacy
+		nextBtn.TextScaled = true
+		nextBtn.Parent = Ui
+
+		nextBtn.MouseButton1Click:Connect(function()
+			if page < totalPages then
+				page = page + 1
+				loadPage()
+			end
+		end)
+	end
+
+	nextBtn.Position = UDim2.new(1, -90, 0, yPosNav)
+	nextBtn.Visible = page < totalPages
+end
+
+-- =====================
+-- START
+-- =====================
+loadPage()
+
+local function applySearch()
+	local query = string.lower(SearchBox.Text)
+	scripts = {}
+
+	for _, data in ipairs(allScripts) do
+		if query == "" or string.lower(data[1]):find(query, 1, true) then
+			table.insert(scripts, data)
+		end
+	end
+
+	page = 1
+	totalPages = math.max(1, math.ceil(#scripts / perPage))
+	loadPage()
+end
+
+SearchBox:GetPropertyChangedSignal("Text"):Connect(applySearch)
