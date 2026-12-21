@@ -109,47 +109,7 @@ end
 local u = game.Players.LocalPlayer.Name
 
 local raw = [==[
-TEMPEL_ISI_RAW_TXT_DI_SINI
-]==]
-
-local function fix(c)
-	c = c:match('^%s*(.-)%s*$')
-	local inner = c:match('^"(.*)"$')
-	if inner then c = inner end
-	c = c:gsub([["%.%.u%.%."]], "USER")
-	c = c:gsub("USER", u)
-	return c
-end
-
-local allScripts = {}
-for line in raw:gmatch("[^\r\n]+") do
-	if not line:match("^%s*%-%-") then
-		local n, c = line:match("^(.-)|(.+)$")
-		if n then
-			allScripts[#allScripts + 1] = {n, fix(c)}
-		end
-	end
-end
-table.sort(allScripts, function(a, b) return a[1]:lower() < b[1]:lower() end)
-
--- =====================
--- AUTO LIST
--- =====================
-local page = 1
-local perPage = 12
-local scripts = allScripts
-
-local totalPages = math.max(1, math.ceil(#scripts / perPage))
-local buttons = {}
-local backBtn, nextBtn
-
-local function clearButtons()
-	for _, b in ipairs(buttons) do
-		b:Destroy()
-	end
-	buttons = {
-
-  Grove ss|"require(17329115004).ServerSideV101FirstVersion('"..u.."')"
+Grove ss|"require(17329115004).ServerSideV101FirstVersion('"..u.."')"
 R6|require(3436957371):r6("USER")
 Weapon tool|require(4793119635).lisiGUNS ("USER")
 Parkor|require(4560004705).load("USER")
@@ -774,8 +734,44 @@ Small Shin sonic (realistic)|require(77055143496081).MorphMonster("USER","small 
 Country road creature (realistic)|require(83656983108761).MorphMonster("USER", "country road creature")
 costume man (realistic)|require(75834950186546).MorphMonster("USER", "costume man")
 Horror v1 (realistic)|require(88521859208314).MorphMonster("USER", "horror")
+]==]
 
-  }
+local function fix(c)
+	c = c:match('^%s*(.-)%s*$')
+	local inner = c:match('^"(.*)"$')
+	if inner then c = inner end
+	c = c:gsub([["%.%.u%.%."]], "USER")
+	c = c:gsub("USER", u)
+	return c
+end
+
+local allScripts = {}
+for line in raw:gmatch("[^\r\n]+") do
+	if not line:match("^%s*%-%-") then
+		local n, c = line:match("^(.-)|(.+)$")
+		if n then
+			allScripts[#allScripts + 1] = {n, fix(c)}
+		end
+	end
+end
+table.sort(allScripts, function(a, b) return a[1]:lower() < b[1]:lower() end)
+
+-- =====================
+-- AUTO LIST
+-- =====================
+local page = 1
+local perPage = 12
+local scripts = allScripts
+
+local totalPages = math.max(1, math.ceil(#scripts / perPage))
+local buttons = {}
+local backBtn, nextBtn
+
+local function clearButtons()
+	for _, b in ipairs(buttons) do
+		b:Destroy()
+	end
+	buttons = {}
 end
 
 -- =====================
